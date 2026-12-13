@@ -7,7 +7,7 @@
   "homepage": "https://traqt.net",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Jeffhantouli/TraqtMCP.git"
+    "url": "git+https://github.com/Jeffhantouli/TraqtMCP.git"
   },
   "bugs": {
     "url": "https://github.com/Jeffhantouli/TraqtMCP/issues"
@@ -31,8 +31,8 @@
     "node": ">=18.18.0"
   },
   "bin": {
-    "traqt-mcp": "./dist/cli.js",
-    "traqt-audit": "./dist/cli.js"
+    "traqt-mcp": "dist/cli.js",
+    "traqt-audit": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
