@@ -1,0 +1,56 @@
+{
+  "name": "@traqt/mcp",
+  "version": "1.0.0",
+  "description": "Free MCP server, CLI, and Agent Skill for mobile app marketing: draft TikTok carousels, 15s UGC video ad scripts, live App Store ASO audits, and iOS 30/30/100 metadata checks.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://traqt.net",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jeffhantouli/TraqtMCP.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jeffhantouli/TraqtMCP/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "cursor",
+    "app-marketing",
+    "tiktok-slideshows",
+    "ugc-ads",
+    "aso",
+    "app-store-optimization",
+    "ios",
+    "android",
+    "traqt"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "bin": {
+    "traqt-mcp": "./dist/cli.js",
+    "traqt-audit": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "skills",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
