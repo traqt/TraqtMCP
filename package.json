@@ -1,16 +1,16 @@
 {
   "name": "@traqt/mcp",
-  "version": "1.0.0",
-  "description": "Free MCP server, CLI, and Agent Skill for mobile app marketing: draft TikTok carousels, 15s UGC video ad scripts, live App Store ASO audits, and iOS 30/30/100 metadata checks.",
+  "version": "2.0.0",
+  "description": "Mobile app marketing MCP v2.0, CLI, and Agent Skill for Claude Code, Cursor & Codex: 5 free public tools (App Store audits, competitor review mining, TikTok carousels, UGC hooks, iOS 30/30/100 checks) + 5 write-capable workspace tools via scoped API key.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://traqt.net",
+  "homepage": "https://traqt.net/mcp",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jeffhantouli/TraqtMCP.git"
+    "url": "git+https://github.com/traqt/TraqtMCP.git"
   },
   "bugs": {
-    "url": "https://github.com/Jeffhantouli/TraqtMCP/issues"
+    "url": "https://github.com/traqt/TraqtMCP/issues"
   },
   "keywords": [
     "mcp",
@@ -39,6 +39,7 @@
   "files": [
     "dist",
     "skills",
+    "assets",
     "server.json",
     "README.md",
     "LICENSE"
