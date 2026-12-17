@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://traqt.net/mcp">
-    <img src="./assets/traqt-mcp-v2-banner.jpg" alt="Traqt MCP v2.0 — App Store ASO &amp; TikTok UGC inside your coding agent" width="100%" />
+    <img src="./assets/traqt-mcp-banner.jpg" alt="Traqt MCP v2.0 — App Store ASO &amp; TikTok UGC inside your coding agent" width="100%" />
   </a>
 </p>
 
