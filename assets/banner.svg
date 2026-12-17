@@ -1,0 +1,57 @@
+<svg width="1280" height="420" viewBox="0 0 1280 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141312"/>
+      <stop offset="55%" stop-color="#1B1816"/>
+      <stop offset="100%" stop-color="#141312"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="85%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#C85A32" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#C85A32" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#C85A32" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DF6D43"/>
+      <stop offset="100%" stop-color="#B84B24"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="418.5" rx="23.25" stroke="#2D2926" stroke-width="1.5"/>
+  <g opacity="0.14" stroke="#5A524C" stroke-width="1">
+    <line x1="740" y1="0" x2="740" y2="420"/>
+    <line x1="0" y1="336" x2="1280" y2="336"/>
+  </g>
+  <rect x="64" y="56" width="44" height="44" rx="11" fill="url(#accent)"/>
+  <path d="M77 70H95V75H88.5V90H83.5V75H77V70Z" fill="#FAF7F4"/>
+  <text x="122" y="88" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">traqt</text>
+  <rect x="218" y="63" width="114" height="30" rx="15" fill="#261D19" stroke="#C85A32" stroke-opacity="0.5"/>
+  <circle cx="235" cy="78" r="4" fill="#E06D43"/>
+  <text x="247" y="83" fill="#F2B8A2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">MCP v2.0</text>
+  <text x="64" y="168" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.4">App Store ASO &amp; TikTok UGC</text>
+  <text x="64" y="218" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.4">inside your coding agent.</text>
+  <text x="64" y="264" fill="#B2A89F" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="19" font-weight="400">5 free public tools (zero auth) + 5 write-capable workspace tools via scoped API key.</text>
+  <text x="64" y="292" fill="#8C827A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">https://traqt.net/api/mcp  ·  Streamable HTTP  ·  Claude Code · Cursor · Codex · Windsurf</text>
+  <rect x="780" y="54" width="436" height="248" rx="16" fill="#0F0E0D" stroke="#2D2926" stroke-width="1.5"/>
+  <circle cx="806" cy="78" r="5" fill="#3A3531"/>
+  <circle cx="824" cy="78" r="5" fill="#3A3531"/>
+  <circle cx="842" cy="78" r="5" fill="#3A3531"/>
+  <text x="868" y="82" fill="#8C827A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">claude code — traqt mcp</text>
+  <line x1="780" y1="98" x2="1216" y2="98" stroke="#221F1D" stroke-width="1"/>
+  <text x="802" y="130" fill="#E06D43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">$ claude mcp add --transport http traqt</text>
+  <text x="816" y="150" fill="#B2A89F" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">https://traqt.net/api/mcp</text>
+  <text x="802" y="182" fill="#52C48A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">✓ connected · 10 live tools ready</text>
+  <text x="802" y="210" fill="#D9D0C7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">• audit_app_store_listing  → Grade A- (91/100)</text>
+  <text x="802" y="234" fill="#D9D0C7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">• mine_competitor_reviews  → 5 cold hooks</text>
+  <text x="802" y="258" fill="#D9D0C7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">• save_slideshow_draft     → saved (0 credits)</text>
+  <text x="802" y="282" fill="#8C827A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">→ traqt.net/app/42/slideshows/188</text>
+  <text x="64" y="384" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">10 Live Tools</text>
+  <text x="180" y="384" fill="#8C827A" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14">·</text>
+  <text x="200" y="384" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">App Store &amp; Google Play Audits</text>
+  <text x="438" y="384" fill="#8C827A" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14">·</text>
+  <text x="458" y="384" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">Competitor Review Mining</text>
+  <text x="660" y="384" fill="#8C827A" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14">·</text>
+  <text x="680" y="384" fill="#FAF7F4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">TikTok Carousels &amp; UGC Briefs</text>
+  <text x="910" y="384" fill="#8C827A" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14">·</text>
+  <text x="930" y="384" fill="#E06D43" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">0 Credits Spent on Drafts</text>
+</svg>
