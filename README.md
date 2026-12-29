@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://traqt.net/mcp">
-    <img src="./assets/traqt-mcp-banner.jpg" alt="Traqt MCP v2.0 — App Store ASO &amp; TikTok UGC inside your coding agent" width="100%" />
+    <img src="./assets/traqt-mcp-demo.gif" alt="Traqt MCP v2.0 — Connect Claude Code or Codex and turn 'get me installs for my app' into ASO fixes, TikTok carousels, and App Store screenshots" width="100%" />
   </a>
 </p>
 
@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://github.com/traqt/TraqtMCP/releases/download/v2.0.0/traqt-mcp-demo.mp4">Watch 1080p Demo (with audio)</a></strong> ·
   <strong><a href="https://traqt.net/mcp">Get Scoped API Key</a></strong> ·
   <strong><a href="https://traqt.net/docs/mcp-server">Docs</a></strong> ·
   <strong><a href="https://traqt.net/api/mcp/skill.md">Live SKILL.md</a></strong> ·
-  <strong><a href="https://traqt.net/audit">Free App Store Audit</a></strong> ·
-  <strong><a href="https://traqt.net">Traqt Studio</a></strong>
+  <strong><a href="https://traqt.net/audit">Free App Store Audit</a></strong>
 </p>
 
 ---
