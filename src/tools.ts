@@ -8,6 +8,14 @@ import {
   getTraqtBaseUrl,
 } from "./api.js";
 import type { IosMetadataValidation } from "./types.js";
+import {
+  formatAndroidValidationMarkdown,
+  validateAndroidMetadata,
+} from "./validators/android.js";
+import {
+  checkAppStoreReadiness,
+  formatReadinessMarkdown,
+} from "./validators/readiness.js";
 
 export type HookCategory = "all" | "consumer" | "productivity" | "fitness" | "ai" | "finance";
 export type HookFormat = "both" | "carousel" | "ugc_video";
@@ -546,6 +554,70 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: "validate_android_metadata",
+    title: "Validate Google Play Metadata",
+    description:
+      "Validates Google Play Store metadata offline against Google's 30-char title, 80-char short description, and 4000-char full description limits. Flags policy-violating promotional claims, emojis in titles, and keyword stuffing.",
+    annotations: {
+      title: "Validate Google Play Metadata",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "Google Play App Name (max 30 characters)." },
+        shortDescription: {
+          type: "string",
+          description: "Google Play Short Description (max 80 characters).",
+        },
+        fullDescription: {
+          type: "string",
+          description: "Google Play Full Description (max 4000 characters).",
+        },
+      },
+      required: ["title"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "check_app_store_readiness",
+    title: "Check App Review Submission Readiness",
+    description:
+      "Runs an offline Apple App Review & Google Play pre-flight checklist (Sign in with Apple 4.8, in-app account deletion 5.1.1(v), PrivacyInfo.xcprivacy ITMS-91053, subscription disclosures 3.1.2, and optional read-only scan of a local project directory).",
+    annotations: {
+      title: "Check App Review Submission Readiness",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectPath: {
+          type: "string",
+          description: "Optional local path to an Expo, React Native, iOS, or Android project folder to scan read-only.",
+        },
+        platform: {
+          type: "string",
+          enum: ["ios", "android", "both"],
+          description: "Target store platform (defaults to 'both').",
+        },
+        hasSubscriptions: { type: "boolean", description: "Whether the app sells auto-renewable subscriptions." },
+        hasThirdPartyLogin: { type: "boolean", description: "Whether the app offers Google/Facebook/social login." },
+        hasSignInWithApple: { type: "boolean", description: "Whether Sign in with Apple is implemented." },
+        hasAccountCreation: { type: "boolean", description: "Whether users can create accounts in the app." },
+        hasAccountDeletion: { type: "boolean", description: "Whether users can delete their account inside the app." },
+        hasPrivacyPolicyUrl: { type: "boolean", description: "Whether a live Privacy Policy URL is linked." },
+        hasPrivacyManifest: { type: "boolean", description: "Whether PrivacyInfo.xcprivacy is configured." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "mine_competitor_reviews",
     title: "Mine Competitor Reviews & Hooks",
     description:
@@ -785,6 +857,33 @@ export async function executeMcpTool(
         const keywords = typeof args.keywords === "string" ? args.keywords : "";
         const result = validateIosMetadata({ title, subtitle, keywords });
         return { content: [{ type: "text", text: formatValidationMarkdown(result) }] };
+      }
+
+      case "validate_android_metadata": {
+        const title = typeof args.title === "string" ? args.title : "";
+        const shortDescription = typeof args.shortDescription === "string" ? args.shortDescription : "";
+        const fullDescription = typeof args.fullDescription === "string" ? args.fullDescription : "";
+        const result = validateAndroidMetadata({ title, shortDescription, fullDescription });
+        return { content: [{ type: "text", text: formatAndroidValidationMarkdown(result) }] };
+      }
+
+      case "check_app_store_readiness": {
+        const platform =
+          args.platform === "ios" || args.platform === "android" || args.platform === "both"
+            ? args.platform
+            : "both";
+        const report = checkAppStoreReadiness({
+          projectPath: typeof args.projectPath === "string" ? args.projectPath.trim() : undefined,
+          platform,
+          hasSubscriptions: typeof args.hasSubscriptions === "boolean" ? args.hasSubscriptions : undefined,
+          hasThirdPartyLogin: typeof args.hasThirdPartyLogin === "boolean" ? args.hasThirdPartyLogin : undefined,
+          hasSignInWithApple: typeof args.hasSignInWithApple === "boolean" ? args.hasSignInWithApple : undefined,
+          hasAccountCreation: typeof args.hasAccountCreation === "boolean" ? args.hasAccountCreation : undefined,
+          hasAccountDeletion: typeof args.hasAccountDeletion === "boolean" ? args.hasAccountDeletion : undefined,
+          hasPrivacyPolicyUrl: typeof args.hasPrivacyPolicyUrl === "boolean" ? args.hasPrivacyPolicyUrl : undefined,
+          hasPrivacyManifest: typeof args.hasPrivacyManifest === "boolean" ? args.hasPrivacyManifest : undefined,
+        });
+        return { content: [{ type: "text", text: formatReadinessMarkdown(report) }] };
       }
 
       case "mine_competitor_reviews": {

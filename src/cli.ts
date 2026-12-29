@@ -10,6 +10,14 @@ import {
   type HookCategory,
   type HookFormat,
 } from "./tools.js";
+import {
+  formatAndroidValidationMarkdown,
+  validateAndroidMetadata,
+} from "./validators/android.js";
+import {
+  checkAppStoreReadiness,
+  formatReadinessMarkdown,
+} from "./validators/readiness.js";
 
 const HELP_TEXT = `traqt-mcp v${PACKAGE_VERSION} — Mobile app marketing MCP server & CLI by Traqt (https://traqt.net)
 
@@ -21,7 +29,11 @@ USAGE
   traqt-mcp hooks [--category <cat>]          Show proven 2026 TikTok carousel & UGC video hooks
   traqt-mcp apps                              List apps in your Traqt workspace (requires TRAQT_API_KEY)
   traqt-mcp validate --title "..." [--subtitle "..."] [--keywords "..."]
-                                              Validate iOS App Store 30/30/100 character limits locally
+                                              Validate iOS App Store 30/30/100 limits offline
+  traqt-mcp validate-android --title "..." [--short "..."] [--full "..."]
+                                              Validate Google Play 30/80/4000 limits & policies offline
+  traqt-mcp preflight [project-dir] [--platform ios|android|both]
+                                              Run offline App Review & Play Store pre-flight checks
 
 OPTIONS
   --country <code>       2-letter App Store country code for audit (e.g. us, gb, ca)
@@ -37,6 +49,8 @@ EXAMPLES
   npx -y @traqt/mcp audit "https://apps.apple.com/us/app/strava-run-bike-hike/id426826309"
   npx -y @traqt/mcp mine "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128"
   npx -y @traqt/mcp validate --title "Kozy: Breathing Timer" --subtitle "Quiet anxiety in 90s" --keywords "calm,sleep,stress"
+  npx -y @traqt/mcp validate-android --title "Kozy: Breathing Timer" --short "Quiet anxiety in 90 seconds with guided breathing."
+  npx -y @traqt/mcp preflight ./my-expo-app --platform ios
 `;
 
 function getFlag(args: string[], flag: string): string | undefined {
@@ -143,6 +157,40 @@ async function main(): Promise<void> {
       const res = validateIosMetadata({ title, subtitle, keywords });
       process.stdout.write(`${formatValidationMarkdown(res)}\n`);
       if (!res.valid) process.exit(1);
+      return;
+    }
+
+    if (cmd === "validate-android" || cmd === "android") {
+      const title = getFlag(args, "--title") ?? "";
+      const shortDescription = getFlag(args, "--short") ?? "";
+      const fullDescription = getFlag(args, "--full") ?? "";
+      if (!title) {
+        process.stderr.write('Error: Missing --title. Example: traqt-mcp validate-android --title "My App"\n');
+        process.exit(1);
+      }
+      const res = validateAndroidMetadata({ title, shortDescription, fullDescription });
+      process.stdout.write(`${formatAndroidValidationMarkdown(res)}\n`);
+      if (!res.valid) process.exit(1);
+      return;
+    }
+
+    if (cmd === "preflight" || cmd === "readiness") {
+      const maybePath = args[1] && !args[1].startsWith("-") ? args[1].trim() : undefined;
+      const rawPlat = getFlag(args, "--platform") ?? "both";
+      const platform =
+        rawPlat === "ios" || rawPlat === "android" || rawPlat === "both" ? rawPlat : "both";
+      const report = checkAppStoreReadiness({
+        projectPath: maybePath,
+        platform,
+        hasSubscriptions: args.includes("--subscriptions") ? true : undefined,
+        hasThirdPartyLogin: args.includes("--third-party-login") ? true : undefined,
+        hasSignInWithApple: args.includes("--apple-signin") ? true : undefined,
+        hasAccountCreation: args.includes("--accounts") ? true : undefined,
+        hasAccountDeletion: args.includes("--account-deletion") ? true : undefined,
+        hasPrivacyPolicyUrl: args.includes("--privacy-policy") ? true : undefined,
+      });
+      process.stdout.write(`${formatReadinessMarkdown(report)}\n`);
+      if (!report.ready) process.exit(1);
       return;
     }
 

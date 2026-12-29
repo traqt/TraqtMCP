@@ -4,7 +4,7 @@ import type {
   PublicAuditResponse,
 } from "./types.js";
 
-export const PACKAGE_VERSION = "2.0.0";
+export const PACKAGE_VERSION = "2.1.0";
 export const DEFAULT_TRAQT_BASE_URL = "https://traqt.net";
 
 export function getTraqtBaseUrl(): string {

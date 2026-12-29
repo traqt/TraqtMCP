@@ -1,0 +1,20 @@
+{
+  "name": "traqt-mcp",
+  "version": "2.1.0",
+  "description": "Mobile app marketing MCP server & skills for Claude Code: App Store & Google Play ASO audits, offline metadata & App Review pre-flight checks, competitor review mining, TikTok carousels, UGC scripts, and screenshot sets.",
+  "author": {
+    "name": "Traqt",
+    "url": "https://traqt.net"
+  },
+  "homepage": "https://traqt.net/mcp",
+  "repository": "https://github.com/traqt/TraqtMCP",
+  "license": "MIT",
+  "keywords": ["mcp", "aso", "app-store", "google-play", "ios", "android", "tiktok", "ugc", "mobile-marketing"],
+  "skills": "./skills/",
+  "mcpServers": {
+    "traqt": {
+      "type": "http",
+      "url": "https://traqt.net/api/mcp"
+    }
+  }
+}

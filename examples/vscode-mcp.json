@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "traqt": {
+      "type": "http",
+      "url": "https://traqt.net/api/mcp",
+      "headers": {
+        "Authorization": "Bearer traqt_mcp_YOUR_KEY"
+      }
+    }
+  }
+}

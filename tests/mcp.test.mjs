@@ -1,6 +1,8 @@
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -265,7 +267,7 @@ async function runMcpSession(requests, extraEnv = {}) {
 }
 
 describe("MCP stdio server", () => {
-  test("initializes v2.0.0, lists all 10 tools & prompts, and executes public + workspace tools cleanly", async () => {
+  test("initializes v2.1.0, lists all 12 tools & prompts, and executes offline + public + workspace tools cleanly", async () => {
     const { responses, stderr } = await runMcpSession(
       [
         { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } },
@@ -328,6 +330,34 @@ describe("MCP stdio server", () => {
             arguments: {},
           },
         },
+        {
+          jsonrpc: "2.0",
+          id: 14,
+          method: "tools/call",
+          params: {
+            name: "validate_android_metadata",
+            arguments: {
+              title: "Kozy #1 Best App",
+              shortDescription: "Quiet anxiety in 90 seconds with guided breathing.",
+              fullDescription: "Kozy helps you quiet anxiety in 90 seconds with a simple breathing pacer.",
+            },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 15,
+          method: "tools/call",
+          params: {
+            name: "check_app_store_readiness",
+            arguments: {
+              platform: "ios",
+              hasThirdPartyLogin: true,
+              hasSignInWithApple: false,
+              hasAccountCreation: true,
+              hasAccountDeletion: false,
+            },
+          },
+        },
       ],
       { TRAQT_API_KEY: "traqt_mcp_test_secret_key_1234567890" },
     );
@@ -337,9 +367,9 @@ describe("MCP stdio server", () => {
 
     assert.equal(byId.get(1).result.protocolVersion, "2025-06-18");
     assert.equal(byId.get(1).result.serverInfo.name, "@traqt/mcp");
-    assert.equal(byId.get(1).result.serverInfo.version, "2.0.0");
+    assert.equal(byId.get(1).result.serverInfo.version, "2.1.0");
     assert.deepEqual(byId.get(2).result, {});
-    assert.equal(byId.get(3).result.tools.length, 10);
+    assert.equal(byId.get(3).result.tools.length, 12);
     assert.equal(byId.get(4).result.prompts.length, 2);
 
     const draftText = byId.get(5).result.content[0].text;
@@ -369,6 +399,15 @@ describe("MCP stdio server", () => {
     const appsText = byId.get(12).result.content[0].text;
     assert.match(appsText, /Traqt Workspace Apps/);
     assert.match(appsText, /Bearer traqt_mcp_test_secret_key_1234567890/);
+
+    const androidText = byId.get(14).result.content[0].text;
+    assert.match(androidText, /NEEDS FIXES/);
+    assert.match(androidText, /promotional superlatives/);
+
+    const readinessText = byId.get(15).result.content[0].text;
+    assert.match(readinessText, /2 BLOCKER\(S\) FOUND/);
+    assert.match(readinessText, /Apple 4\.8/);
+    assert.match(readinessText, /Apple 5\.1\.1\(v\)/);
   });
 
   test("handles missing TRAQT_API_KEY, rate limit, and unknown method cleanly", async () => {
@@ -404,10 +443,10 @@ describe("MCP stdio server", () => {
 });
 
 describe("Terminal CLI", () => {
-  test("runs draft, audit, mine, apps, hooks, validate, and version subcommands", async () => {
+  test("runs draft, audit, mine, apps, hooks, validate, validate-android, preflight, and version subcommands", async () => {
     const ver = await runCli(["--version"]);
     assert.equal(ver.code, 0);
-    assert.equal(ver.stdout.trim(), "2.0.0");
+    assert.equal(ver.stdout.trim(), "2.1.0");
 
     const draft = await runCli(["draft", "https://apps.apple.com/us/app/kozy-calm/id123456789"]);
     assert.equal(draft.code, 0);
@@ -436,5 +475,32 @@ describe("Terminal CLI", () => {
     ]);
     assert.equal(valid.code, 0);
     assert.match(valid.stdout, /PASS/);
+
+    const androidPass = await runCli([
+      "validate-android",
+      "--title",
+      "Kozy: Breathing Timer",
+      "--short",
+      "Quiet anxiety in 90 seconds with a simple guided breathing ring.",
+    ]);
+    assert.equal(androidPass.code, 0);
+    assert.match(androidPass.stdout, /PASS/);
+
+    const tmpProj = fs.mkdtempSync(path.join(os.tmpdir(), "traqt-preflight-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmpProj, "package.json"),
+        JSON.stringify({ dependencies: { "@clerk/clerk-expo": "^2.0.0", "expo-apple-authentication": "^7.0.0" } }),
+      );
+      fs.writeFileSync(
+        path.join(tmpProj, "app.json"),
+        JSON.stringify({ expo: { ios: { privacyManifests: { NSPrivacyAccessedAPITypes: [] } } } }),
+      );
+      const preflight = await runCli(["preflight", tmpProj, "--platform", "ios"]);
+      assert.equal(preflight.code, 0);
+      assert.match(preflight.stdout, /READY \(0 Blockers\)/);
+    } finally {
+      fs.rmSync(tmpProj, { recursive: true, force: true });
+    }
   });
 });

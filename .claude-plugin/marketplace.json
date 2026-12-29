@@ -1,0 +1,14 @@
+{
+  "name": "traqt-marketplace",
+  "owner": {
+    "name": "Traqt",
+    "url": "https://traqt.net"
+  },
+  "plugins": [
+    {
+      "name": "traqt-mcp",
+      "source": "./",
+      "description": "Mobile app marketing MCP + skills for iOS & Android founders (ASO audits, metadata checks, competitor review mining, TikTok carousels, UGC scripts, and App Store screenshots)."
+    }
+  ]
+}

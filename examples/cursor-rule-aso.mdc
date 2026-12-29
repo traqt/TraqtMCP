@@ -1,0 +1,12 @@
+---
+description: Enforce iOS 30/30/100 and Google Play 30/80/4000 ASO metadata limits and App Review pre-flight checks using Traqt MCP before shipping mobile releases.
+globs: ["**/app.json", "**/app.config.*", "**/Info.plist", "**/fastlane/metadata/**"]
+---
+
+# Traqt App Store Release Guardrails
+
+Whenever editing mobile app store metadata, Info.plist, or release configs:
+1. Run `validate_ios_metadata` to verify Apple's 30-char title, 30-char subtitle, and 100-char comma-separated keyword field (no spaces after commas, no duplicate words, no stop words).
+2. Run `validate_android_metadata` if shipping to Google Play (30/80/4000 limits, no promotional superlatives or emojis in title).
+3. Run `check_app_store_readiness` against the project directory before submitting to App Store Connect or Play Console.
+4. For live store audits, competitor review mining, or TikTok launch assets, use `audit_app_store_listing`, `mine_competitor_reviews`, and `save_slideshow_draft` / `save_screenshot_brief`.

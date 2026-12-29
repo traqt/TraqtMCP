@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "traqt": {
+      "command": "npx",
+      "args": ["-y", "@traqt/mcp"],
+      "env": {
+        "TRAQT_API_KEY": "traqt_mcp_YOUR_KEY"
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 {
   "name": "@traqt/mcp",
   "mcpName": "io.github.traqt/traqt-mcp",
-  "version": "2.0.0",
-  "description": "Mobile app marketing MCP v2.0, CLI, and Agent Skill for Claude Code, Cursor & Codex: 5 free public tools (App Store audits, competitor review mining, TikTok carousels, UGC hooks, iOS 30/30/100 checks) + 5 write-capable workspace tools via scoped API key.",
+  "version": "2.1.0",
+  "description": "Open-core mobile app marketing MCP server, CLI, Claude Code plugin, and Agent Skills for Claude Code, Cursor & Codex: 3 offline iOS/Android/App Review validators, 4 free public ASO/TikTok tools, and 5 write-capable workspace tools.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://traqt.net/mcp",
