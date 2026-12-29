@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/traqt/TraqtMCP/releases/download/v2.0.0/traqt-mcp-demo.mp4">Watch 1080p Demo (with audio)</a></strong> ·
+  <strong><a href="https://github.com/traqt/TraqtMCP/blob/main/assets/traqt-mcp-demo.mp4">Watch 1080p Demo (with audio)</a></strong> ·
   <strong><a href="https://traqt.net/mcp">Get Scoped API Key</a></strong> ·
   <strong><a href="https://traqt.net/docs/mcp-server">Docs</a></strong> ·
   <strong><a href="https://traqt.net/api/mcp/skill.md">Live SKILL.md</a></strong> ·
