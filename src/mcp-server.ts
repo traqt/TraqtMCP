@@ -2,7 +2,12 @@ import { PACKAGE_VERSION } from "./api.js";
 import { executeMcpTool, getMcpPromptMessages, MCP_PROMPTS, MCP_TOOLS } from "./tools.js";
 import type { JsonRpcRequest, JsonRpcResponse } from "./types.js";
 
-const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2025-03-26", "2024-11-05", "2024-10-07"]);
+const SUPPORTED_PROTOCOL_VERSIONS = new Set([
+  "2025-06-18",
+  "2025-03-26",
+  "2024-11-05",
+  "2024-10-07",
+]);
 const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
 
 function writeMessage(msg: JsonRpcResponse): void {
@@ -44,6 +49,7 @@ export async function handleJsonRpcMessage(req: JsonRpcRequest): Promise<JsonRpc
           },
           serverInfo: {
             name: "@traqt/mcp",
+            title: "Traqt App Marketing",
             version: PACKAGE_VERSION,
           },
         },
@@ -105,6 +111,12 @@ export async function handleJsonRpcMessage(req: JsonRpcRequest): Promise<JsonRpc
         },
       };
     }
+
+    case "resources/list":
+      return { jsonrpc: "2.0", id, result: { resources: [] } };
+
+    case "resources/templates/list":
+      return { jsonrpc: "2.0", id, result: { resourceTemplates: [] } };
 
     default:
       return isNotification ? null : makeError(id, -32601, `Method not found: ${req.method}`);

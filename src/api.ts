@@ -4,13 +4,19 @@ import type {
   PublicAuditResponse,
 } from "./types.js";
 
-export const PACKAGE_VERSION = "1.0.0";
+export const PACKAGE_VERSION = "2.0.0";
 export const DEFAULT_TRAQT_BASE_URL = "https://traqt.net";
 
 export function getTraqtBaseUrl(): string {
   const raw = process.env.TRAQT_API_BASE?.trim();
   if (!raw) return DEFAULT_TRAQT_BASE_URL;
   return raw.replace(/\/+$/, "");
+}
+
+export function getTraqtApiKey(): string | undefined {
+  const raw = process.env.TRAQT_API_KEY?.trim();
+  if (!raw) return undefined;
+  return raw.replace(/^Bearer\s+/i, "").trim() || undefined;
 }
 
 export function buildTraqtStudioUrl(storeUrl: string, source: "mcp" | "cli" = "mcp"): string {
@@ -137,4 +143,61 @@ export async function fetchPublicLeaderboard(category?: string): Promise<Leaderb
     method: "GET",
     timeoutMs: 8_000,
   });
+}
+
+interface RemoteMcpRpcResponse {
+  jsonrpc?: string;
+  id?: string | number | null;
+  result?: {
+    content?: Array<{ type?: string; text?: string }>;
+    isError?: boolean;
+  };
+  error?: { code?: number; message?: string };
+}
+
+export async function callRemoteMcpTool(
+  name: string,
+  args: Record<string, unknown> = {},
+  options: { requireAuth?: boolean; timeoutMs?: number } = {},
+): Promise<{ text: string; isError?: boolean }> {
+  const apiKey = getTraqtApiKey();
+  if (options.requireAuth && !apiKey) {
+    return {
+      isError: true,
+      text: `Authentication required for "${name}". Generate a free scoped key at ${getTraqtBaseUrl()}/mcp and set TRAQT_API_KEY=traqt_mcp_... in your environment.`,
+    };
+  }
+
+  const headers: Record<string, string> = {
+    "MCP-Protocol-Version": "2025-03-26",
+  };
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
+  const rpc = await requestJson<RemoteMcpRpcResponse>("/api/mcp", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: Date.now(),
+      method: "tools/call",
+      params: { name, arguments: args },
+    }),
+    timeoutMs: options.timeoutMs ?? 60_000,
+  });
+
+  if (rpc.error) {
+    throw new TraqtApiError(rpc.error.message || `Remote MCP error (${rpc.error.code ?? "unknown"})`, 502);
+  }
+
+  const text = (rpc.result?.content ?? [])
+    .map((c) => (typeof c.text === "string" ? c.text : ""))
+    .filter(Boolean)
+    .join("\n");
+
+  return {
+    text: text || "Completed without output.",
+    isError: Boolean(rpc.result?.isError),
+  };
 }

@@ -24,11 +24,11 @@
 
 ## Why Traqt MCP?
 
-Most mobile apps die after launch because marketing happens in a disconnected browser tab weeks after shipping. **Traqt MCP** puts full mobile app growth directly inside **Claude Code, Cursor, OpenAI Codex, Windsurf, Gemini CLI, Claude Desktop, and VS Code**:
+Most mobile apps stall after launch because ASO, localized screenshots, and short-form creatives happen in a disconnected browser tab weeks after shipping. **Traqt MCP v2.0** brings full mobile app growth directly into **Claude Code, Cursor, OpenAI Codex, Windsurf, Gemini CLI, Claude Desktop, and VS Code**:
 
-- **5 Free Public Tools (Zero Auth Required):** Audit any live Apple App Store or Google Play listing, mine competitor 1-star complaints for cold-stranger TikTok hooks, draft 5-slide TikTok carousels + 15s UGC scripts, pull verified winning hooks, and validate Apple 30/30/100 character limits.
+- **5 Free Public Tools (Zero Auth Required):** Audit any live Apple App Store or Google Play listing, mine competitor 1-star complaints for cold-stranger TikTok hooks, draft 5-slide TikTok carousels + 15s UGC scripts, pull verified winning hooks, and validate Apple 30/30/100 character limits offline.
 - **5 Write-Capable Workspace Tools (Scoped Bearer API Key):** Save 6-slide TikTok carousel drafts straight to **Slideshow Studio**, save 10–30s UGC scripts straight to **Video Studio**, generate 6-frame App Store/Play screenshot sets straight to **Screenshot Studio**, and inspect live growth results — with **0 video or image credits ever spent silently**.
-- **Hosted Remote MCP + Agent Skill:** Connect in 1 line via Streamable HTTP (`https://traqt.net/api/mcp`) or install the live `SKILL.md` so your coding agent knows when to call each tool automatically.
+- **Full Parity Across Remote HTTP & Local stdio:** Connect in 1 line via Streamable HTTP (`https://traqt.net/api/mcp`) or run the zero-dependency local `@traqt/mcp` stdio server + CLI (pass `TRAQT_API_KEY` to unlock all 5 workspace tools locally too).
 
 ---
 
@@ -36,8 +36,8 @@ Most mobile apps die after launch because marketing happens in a disconnected br
 
 ```mermaid
 flowchart LR
-    A[Claude Code / Cursor / Codex / Windsurf] -->|Streamable HTTP JSON-RPC 2.0| B[https://traqt.net/api/mcp]
-    B --> C{Auth Header?}
+    A[Claude Code / Cursor / Codex / Windsurf] -->|Streamable HTTP or local stdio| B[https://traqt.net/api/mcp]
+    B --> C{Auth Header / TRAQT_API_KEY?}
     C -->|No key needed| D[5 Free Public Tools<br/>Audit · Competitor Reviews · Hooks · Drafts · iOS 30/30/100]
     C -->|Bearer traqt_mcp_...| E[5 Workspace Tools<br/>List Apps · Results · Save Slideshow · Save UGC · Save Screenshots]
     E --> F[(Traqt Workspace Studio<br/>0 Credits Spent on Drafts)]
@@ -86,6 +86,21 @@ codex mcp add traqt -- npx -y @traqt/mcp
 gemini mcp add --scope user traqt npx -y @traqt/mcp
 ```
 
+To enable the 5 workspace write tools in local stdio mode, pass `TRAQT_API_KEY` in your MCP server `env`:
+```json
+{
+  "mcpServers": {
+    "traqt": {
+      "command": "npx",
+      "args": ["-y", "@traqt/mcp"],
+      "env": {
+        "TRAQT_API_KEY": "traqt_mcp_YOUR_KEY"
+      }
+    }
+  }
+}
+```
+
 ### 4. VS Code (`.vscode/mcp.json`)
 ```json
 {
@@ -102,7 +117,7 @@ gemini mcp add --scope user traqt npx -y @traqt/mcp
 ```
 
 ### 5. Install the Live Agent Skill (`SKILL.md`) in 1 Command
-Drop Traqt official skill into your project so Claude Code, Cursor, or Codex automatically triggers the right growth workflow when you ask to launch, audit, or market your app:
+Drop Traqt's official skill into your project so Claude Code, Cursor, or Codex automatically triggers the right growth workflow when you ask to launch, audit, or market your app:
 ```bash
 mkdir -p .claude/skills/traqt-app-marketing && \
   curl -fsSL https://traqt.net/api/mcp/skill.md -o .claude/skills/traqt-app-marketing/SKILL.md
@@ -117,12 +132,12 @@ mkdir -p .claude/skills/traqt-app-marketing && \
 | Tool | What it does | Key Inputs |
 | :--- | :--- | :--- |
 | `audit_app_store_listing` | Scores any live iOS App Store or Google Play page from **A to F (0–100)** across icon clarity, screenshots, keywords, and reviews, returning a shareable scorecard URL. | `storeUrl`, `country?` |
-| `mine_competitor_reviews` | Analyzes a competitor live store listing to surface top user friction themes, a challenger positioning angle, and **5 cold-stranger TikTok hooks**. | `storeUrl` |
+| `mine_competitor_reviews` | Analyzes a competitor's live store listing to surface top user friction themes, a challenger positioning angle, and **5 cold-stranger TikTok hooks**. | `storeUrl` |
 | `draft_tiktok_carousel_and_ugc` | Reads any live App Store or Play Store URL and writes a **5-slide TikTok photo carousel**, a **15s scene-by-scene UGC video script**, and a founder launch post. | `storeUrl` |
-| `get_tiktok_ugc_hooks` | Pulls live verified winning consumer app hooks from [traqt.net/top](https://traqt.net/top) paired with 2026 carousel & 15s UGC ad templates. | `category?`, `format?` |
+| `get_tiktok_ugc_hooks` | Pulls live verified winning consumer app hooks paired with Traqt's 2026 carousel & 15s UGC ad templates. | `category?`, `format?` |
 | `validate_ios_metadata` | Offline Apple **30/30/100** character checker catching over-limit fields, spaces after commas, duplicate words, and wasted stop words — returns a cleaned keyword field. | `title`, `subtitle?`, `keywords?` |
 
-### Write-Capable Workspace Tools (`Authorization: Bearer traqt_mcp_...`)
+### Write-Capable Workspace Tools (`Authorization: Bearer traqt_mcp_...` or `TRAQT_API_KEY`)
 
 Generate a free scoped key in 1 click at **[traqt.net/mcp](https://traqt.net/mcp)**.
 
@@ -193,17 +208,32 @@ Run Traqt directly from your shell without an MCP client:
 # Run a live A to F App Store or Google Play audit
 npx -y @traqt/mcp audit "https://apps.apple.com/us/app/strava-run-bike-hike/id426826309" --country us
 
+# Mine competitor friction themes & 5 cold-stranger TikTok hooks
+npx -y @traqt/mcp mine "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128"
+
 # Draft a 5-slide TikTok carousel and 15s UGC video script
 npx -y @traqt/mcp draft "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128"
 
 # Pull live verified TikTok UGC hooks by category
 npx -y @traqt/mcp hooks --category consumer --format both
 
-# Validate Apple iOS 30/30/100 metadata locally
+# List apps in your Traqt workspace (uses TRAQT_API_KEY)
+TRAQT_API_KEY=traqt_mcp_YOUR_KEY npx -y @traqt/mcp apps
+
+# Validate Apple iOS 30/30/100 metadata locally (offline)
 npx -y @traqt/mcp validate \
   --title "Kozy: Breathing Timer" \
   --subtitle "Quiet anxiety in 90s" \
   --keywords "calm,sleep,stress"
+```
+
+---
+
+## Development & Testing
+
+```bash
+npm install
+npm test
 ```
 
 ---

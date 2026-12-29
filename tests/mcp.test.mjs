@@ -155,6 +155,47 @@ before(async () => {
         return;
       }
 
+      if (req.method === "POST" && req.url === "/api/mcp") {
+        const toolName = lastBody?.params?.name;
+        if (toolName === "mine_competitor_reviews") {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: lastBody.id,
+              result: {
+                content: [
+                  {
+                    type: "text",
+                    text: "# Competitor Review & Gap Mining — Calm\n\n## Top User Friction & Complaint Themes\n1. **Paywall friction** (high)",
+                  },
+                ],
+              },
+            }),
+          );
+          return;
+        }
+        if (toolName === "list_workspace_apps") {
+          const authHeader = req.headers.authorization || "";
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: lastBody.id,
+              result: {
+                content: [
+                  {
+                    type: "text",
+                    text: `# Traqt Workspace Apps (1)\n\nAuth: ${authHeader}`,
+                  },
+                ],
+              },
+            }),
+          );
+          return;
+        }
+      }
+
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Not found" }));
     });
@@ -169,10 +210,10 @@ after(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
-function runCli(args) {
+function runCli(args, extraEnv = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [CLI_PATH, ...args], {
-      env: { ...process.env, TRAQT_API_BASE: baseUrl },
+      env: { ...process.env, TRAQT_API_BASE: baseUrl, ...extraEnv },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let stdout = "";
@@ -183,10 +224,10 @@ function runCli(args) {
   });
 }
 
-async function runMcpSession(requests) {
+async function runMcpSession(requests, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [CLI_PATH], {
-      env: { ...process.env, TRAQT_API_BASE: baseUrl },
+      env: { ...process.env, TRAQT_API_BASE: baseUrl, ...extraEnv },
       stdio: ["pipe", "pipe", "pipe"],
     });
     const responses = [];
@@ -224,59 +265,81 @@ async function runMcpSession(requests) {
 }
 
 describe("MCP stdio server", () => {
-  test("initializes, lists tools & prompts, and executes all 4 tools cleanly", async () => {
-    const { responses, stderr } = await runMcpSession([
-      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } },
-      { jsonrpc: "2.0", method: "notifications/initialized" },
-      { jsonrpc: "2.0", id: 2, method: "ping" },
-      { jsonrpc: "2.0", id: 3, method: "tools/list" },
-      { jsonrpc: "2.0", id: 4, method: "prompts/list" },
-      {
-        jsonrpc: "2.0",
-        id: 5,
-        method: "tools/call",
-        params: {
-          name: "draft_tiktok_carousel_and_ugc",
-          arguments: { storeUrl: "https://apps.apple.com/us/app/kozy-calm/id123456789" },
-        },
-      },
-      {
-        jsonrpc: "2.0",
-        id: 6,
-        method: "tools/call",
-        params: {
-          name: "audit_app_store_listing",
-          arguments: { storeUrl: "https://apps.apple.com/us/app/kozy-calm/id123456789", country: "ca" },
-        },
-      },
-      {
-        jsonrpc: "2.0",
-        id: 7,
-        method: "tools/call",
-        params: { name: "get_tiktok_ugc_hooks", arguments: { category: "consumer" } },
-      },
-      {
-        jsonrpc: "2.0",
-        id: 8,
-        method: "tools/call",
-        params: {
-          name: "validate_ios_metadata",
-          arguments: {
-            title: "Kozy: Breathing Timer",
-            subtitle: "Quiet anxiety in 90s",
-            keywords: "calm, sleep, free, timer, stress",
+  test("initializes v2.0.0, lists all 10 tools & prompts, and executes public + workspace tools cleanly", async () => {
+    const { responses, stderr } = await runMcpSession(
+      [
+        { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } },
+        { jsonrpc: "2.0", method: "notifications/initialized" },
+        { jsonrpc: "2.0", id: 2, method: "ping" },
+        { jsonrpc: "2.0", id: 3, method: "tools/list" },
+        { jsonrpc: "2.0", id: 4, method: "prompts/list" },
+        {
+          jsonrpc: "2.0",
+          id: 5,
+          method: "tools/call",
+          params: {
+            name: "draft_tiktok_carousel_and_ugc",
+            arguments: { storeUrl: "https://apps.apple.com/us/app/kozy-calm/id123456789" },
           },
         },
-      },
-    ]);
+        {
+          jsonrpc: "2.0",
+          id: 6,
+          method: "tools/call",
+          params: {
+            name: "audit_app_store_listing",
+            arguments: { storeUrl: "https://apps.apple.com/us/app/kozy-calm/id123456789", country: "ca" },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 7,
+          method: "tools/call",
+          params: { name: "get_tiktok_ugc_hooks", arguments: { category: "consumer" } },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 8,
+          method: "tools/call",
+          params: {
+            name: "validate_ios_metadata",
+            arguments: {
+              title: "Kozy: Breathing Timer",
+              subtitle: "Quiet anxiety in 90s",
+              keywords: "calm, sleep, free, timer, stress",
+            },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 9,
+          method: "tools/call",
+          params: {
+            name: "mine_competitor_reviews",
+            arguments: { storeUrl: "https://apps.apple.com/us/app/calm/id571800810" },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 12,
+          method: "tools/call",
+          params: {
+            name: "list_workspace_apps",
+            arguments: {},
+          },
+        },
+      ],
+      { TRAQT_API_KEY: "traqt_mcp_test_secret_key_1234567890" },
+    );
 
     assert.equal(stderr, "");
     const byId = new Map(responses.map((r) => [r.id, r]));
 
-    assert.equal(byId.get(1).result.protocolVersion, "2025-03-26");
+    assert.equal(byId.get(1).result.protocolVersion, "2025-06-18");
     assert.equal(byId.get(1).result.serverInfo.name, "@traqt/mcp");
+    assert.equal(byId.get(1).result.serverInfo.version, "2.0.0");
     assert.deepEqual(byId.get(2).result, {});
-    assert.equal(byId.get(3).result.tools.length, 4);
+    assert.equal(byId.get(3).result.tools.length, 10);
     assert.equal(byId.get(4).result.prompts.length, 2);
 
     const draftText = byId.get(5).result.content[0].text;
@@ -299,34 +362,52 @@ describe("MCP stdio server", () => {
     assert.match(valText, /Spaces detected after commas/);
     assert.match(valText, /Wasted stop words/);
     assert.match(valText, /calm,sleep,stress/);
+
+    const mineText = byId.get(9).result.content[0].text;
+    assert.match(mineText, /Competitor Review & Gap Mining/);
+
+    const appsText = byId.get(12).result.content[0].text;
+    assert.match(appsText, /Traqt Workspace Apps/);
+    assert.match(appsText, /Bearer traqt_mcp_test_secret_key_1234567890/);
   });
 
-  test("handles rate limit and unknown method without crashing", async () => {
-    const { responses } = await runMcpSession([
-      {
-        jsonrpc: "2.0",
-        id: 10,
-        method: "tools/call",
-        params: {
-          name: "draft_tiktok_carousel_and_ugc",
-          arguments: { storeUrl: "https://rate-limited.example" },
+  test("handles missing TRAQT_API_KEY, rate limit, and unknown method cleanly", async () => {
+    const { responses } = await runMcpSession(
+      [
+        {
+          jsonrpc: "2.0",
+          id: 10,
+          method: "tools/call",
+          params: {
+            name: "draft_tiktok_carousel_and_ugc",
+            arguments: { storeUrl: "https://rate-limited.example" },
+          },
         },
-      },
-      { jsonrpc: "2.0", id: 11, method: "nonexistent/method" },
-    ]);
+        { jsonrpc: "2.0", id: 11, method: "nonexistent/method" },
+        {
+          jsonrpc: "2.0",
+          id: 13,
+          method: "tools/call",
+          params: { name: "list_workspace_apps", arguments: {} },
+        },
+      ],
+      { TRAQT_API_KEY: "" },
+    );
 
     const byId = new Map(responses.map((r) => [r.id, r]));
     assert.equal(byId.get(10).result.isError, true);
     assert.match(byId.get(10).result.content[0].text, /Rate limit hit/);
     assert.equal(byId.get(11).error.code, -32601);
+    assert.equal(byId.get(13).result.isError, true);
+    assert.match(byId.get(13).result.content[0].text, /TRAQT_API_KEY/);
   });
 });
 
 describe("Terminal CLI", () => {
-  test("runs draft, audit, hooks, validate, and version subcommands", async () => {
+  test("runs draft, audit, mine, apps, hooks, validate, and version subcommands", async () => {
     const ver = await runCli(["--version"]);
     assert.equal(ver.code, 0);
-    assert.equal(ver.stdout.trim(), "1.0.0");
+    assert.equal(ver.stdout.trim(), "2.0.0");
 
     const draft = await runCli(["draft", "https://apps.apple.com/us/app/kozy-calm/id123456789"]);
     assert.equal(draft.code, 0);
@@ -335,6 +416,14 @@ describe("Terminal CLI", () => {
     const audit = await runCli(["audit", "https://apps.apple.com/us/app/kozy-calm/id123456789"]);
     assert.equal(audit.code, 0);
     assert.match(audit.stdout, /Grade B\+/);
+
+    const mine = await runCli(["mine", "https://apps.apple.com/us/app/calm/id571800810"]);
+    assert.equal(mine.code, 0);
+    assert.match(mine.stdout, /Paywall friction/);
+
+    const apps = await runCli(["apps"], { TRAQT_API_KEY: "traqt_mcp_cli_key_1234567890" });
+    assert.equal(apps.code, 0);
+    assert.match(apps.stdout, /Traqt Workspace Apps/);
 
     const valid = await runCli([
       "validate",

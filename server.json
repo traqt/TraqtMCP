@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "net.traqt/mcp",
+  "name": "io.github.traqt/traqt-mcp",
   "description": "Mobile app marketing MCP v2.0 for Claude Code, Codex, and Cursor: 5 free public tools (App Store audits, competitor review mining, TikTok hooks, iOS 30/30/100 checks) + 5 write-capable workspace tools via scoped Bearer API key.",
   "repository": {
     "url": "https://github.com/traqt/TraqtMCP",
@@ -17,7 +17,7 @@
     {
       "registryType": "npm",
       "identifier": "@traqt/mcp",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       }

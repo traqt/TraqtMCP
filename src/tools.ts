@@ -1,6 +1,7 @@
 import {
   buildTraqtAuditUrl,
   buildTraqtStudioUrl,
+  callRemoteMcpTool,
   fetchInstantDrop,
   fetchPublicAudit,
   fetchPublicLeaderboard,
@@ -438,8 +439,16 @@ export async function runGetTikTokUgcHooks(input: {
 export const MCP_TOOLS = [
   {
     name: "draft_tiktok_carousel_and_ugc",
+    title: "Draft TikTok Carousel & UGC Script",
     description:
-      "Generate a tailored 5-slide TikTok photo carousel, a 15-second UGC video ad script (with scenes, on-screen text, and voiceover), and a launch post for any iOS App Store or Google Play app. Returns ready-to-use text drafts plus a direct link to render the 2K slides and AI UGC video in Traqt.",
+      "Reads a public Apple App Store or Google Play listing and returns text-only marketing drafts: a 5-slide TikTok photo carousel copy deck, a 15-second UGC video script with scene timing, and a short founder launch post.",
+    annotations: {
+      title: "Draft TikTok Carousel & UGC Script",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -455,8 +464,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_tiktok_ugc_hooks",
+    title: "Get TikTok & UGC App Hooks",
     description:
-      "Get proven 2026 TikTok photo carousel and 15-second UGC video hook formulas for mobile apps, combining live verified hooks from Traqt's /top leaderboard with battle-tested app marketing structures.",
+      "Returns mobile app TikTok carousel and 15-second UGC video hook formulas, combining live verified hooks from Traqt's public /top leaderboard with curated structural templates filtered by category and format.",
+    annotations: {
+      title: "Get TikTok & UGC App Hooks",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -476,8 +493,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "audit_app_store_listing",
+    title: "Audit App Store Listing",
     description:
-      "Run a live 10-second A–F App Store or Google Play ASO audit via Traqt. Checks title/subtitle clarity, keyword gaps, screenshot coverage, and recent user review sentiment, and returns a shareable scorecard link.",
+      "Runs a live App Store or Google Play ASO audit on a public app URL. Evaluates title, subtitle, keyword gaps, screenshot coverage, and recent user review sentiment, and returns a grade, category scores, top fixes, and scorecard URL.",
+    annotations: {
+      title: "Audit App Store Listing",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -496,8 +521,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "validate_ios_metadata",
+    title: "Validate iOS App Store Metadata",
     description:
-      "Instantly validate iOS App Store Connect metadata locally against Apple's exact 30-char title, 30-char subtitle, and 100-char keyword limits. Flags duplicate words, spaces after commas, and wasted stop words, and outputs a cleaned keyword string.",
+      "Validates iOS App Store Connect metadata against Apple's 30-character title, 30-character subtitle, and 100-character keyword field limits. Detects duplicate words, spaces after commas, and wasted stop words, and outputs a cleaned keyword string.",
+    annotations: {
+      title: "Validate iOS App Store Metadata",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -509,6 +542,164 @@ export const MCP_TOOLS = [
         },
       },
       required: ["title"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "mine_competitor_reviews",
+    title: "Mine Competitor Reviews & Hooks",
+    description:
+      "Analyzes a competitor's public Apple App Store or Google Play listing to uncover top user friction themes, a challenger positioning angle, and 5 cold-stranger TikTok hooks.",
+    annotations: {
+      title: "Mine Competitor Reviews & Hooks",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        storeUrl: {
+          type: "string",
+          description:
+            "Public Apple App Store URL (apps.apple.com/...) or Google Play URL (play.google.com/store/apps/details?id=...) of a competitor app.",
+        },
+      },
+      required: ["storeUrl"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_workspace_apps",
+    title: "List Traqt Workspace Apps",
+    description:
+      "Requires TRAQT_API_KEY (traqt_mcp_...). Lists all apps in your Traqt workspace with appId, latest ASO score, slideshows/videos counts, and remaining credits.",
+    annotations: {
+      title: "List Traqt Workspace Apps",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "save_slideshow_draft",
+    title: "Save TikTok Slideshow Draft to Workspace",
+    description:
+      "Requires TRAQT_API_KEY (traqt_mcp_...). Generates and saves a 6-slide TikTok carousel draft directly into your Traqt Slideshow Studio (0 image credits spent until rendered).",
+    annotations: {
+      title: "Save TikTok Slideshow Draft to Workspace",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        appId: { type: "number", description: "Target Traqt appId (optional if key is scoped to one app)." },
+        title: { type: "string", description: "Optional short title for the slideshow draft." },
+        hook: { type: "string", description: "Optional lowercase cover hook." },
+        angle: { type: "string", description: "Core pain point or story angle for the 6 slides." },
+        format: {
+          type: "string",
+          enum: ["listicle", "story", "before_after", "myth_buster", "tutorial"],
+          description: "Carousel structure (defaults to 'listicle').",
+        },
+      },
+      required: ["angle"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "save_ugc_brief",
+    title: "Save UGC Video Brief to Workspace",
+    description:
+      "Requires TRAQT_API_KEY (traqt_mcp_...). Generates and saves a 10-30s UGC video script and scene brief directly into your Traqt Video Studio (0 video credits spent).",
+    annotations: {
+      title: "Save UGC Video Brief to Workspace",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        appId: { type: "number", description: "Target Traqt appId (optional if key is scoped to one app)." },
+        title: { type: "string", description: "Optional short title for the video brief." },
+        hook: { type: "string", description: "Optional opening 3-second hook." },
+        angle: { type: "string", description: "Core emotional payoff or pain point angle." },
+        platform: {
+          type: "string",
+          enum: ["tiktok", "meta", "youtube_shorts"],
+          description: "Target short-form platform (defaults to 'tiktok').",
+        },
+        lengthSeconds: {
+          type: "number",
+          enum: [10, 15, 20, 30],
+          description: "Video duration in seconds (defaults to 15).",
+        },
+      },
+      required: ["angle"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "save_screenshot_brief",
+    title: "Save 6-Frame Screenshot Set to Workspace",
+    description:
+      "Requires TRAQT_API_KEY (traqt_mcp_...). Generates and saves a complete 6-frame App Store (6.9\" / 6.5\") or Google Play screenshot set directly inside Screenshot Studio (0 credits).",
+    annotations: {
+      title: "Save 6-Frame Screenshot Set to Workspace",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        appId: { type: "number", description: "Target Traqt appId (optional if key is scoped to one app)." },
+        name: { type: "string", description: "Optional name for the screenshot set." },
+        storeTarget: {
+          type: "string",
+          enum: ["ios_69", "ios_65", "android"],
+          description: "Store dimensions (defaults to 'ios_69').",
+        },
+        theme: {
+          type: "string",
+          enum: ["dark_charcoal", "clean_light", "brand_gradient", "editorial_split"],
+          description: "Visual theme (defaults to 'dark_charcoal').",
+        },
+        angle: { type: "string", description: "Optional headline focus or conversion angle." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_workspace_results",
+    title: "Get Workspace Growth Snapshot",
+    description:
+      "Requires TRAQT_API_KEY (traqt_mcp_...). Returns your app's latest ASO score, slideshows/videos counts, recent content log views/installs, and saved growth memory.",
+    annotations: {
+      title: "Get Workspace Growth Snapshot",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        appId: { type: "number", description: "Target Traqt appId (optional if key is scoped to one app)." },
+      },
       additionalProperties: false,
     },
   },
@@ -594,6 +785,33 @@ export async function executeMcpTool(
         const keywords = typeof args.keywords === "string" ? args.keywords : "";
         const result = validateIosMetadata({ title, subtitle, keywords });
         return { content: [{ type: "text", text: formatValidationMarkdown(result) }] };
+      }
+
+      case "mine_competitor_reviews": {
+        const storeUrl = typeof args.storeUrl === "string" ? args.storeUrl.trim() : "";
+        if (!storeUrl) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: "Missing required argument: storeUrl (Apple App Store or Google Play URL)." }],
+          };
+        }
+        const res = await callRemoteMcpTool("mine_competitor_reviews", { storeUrl });
+        return {
+          ...(res.isError ? { isError: true } : {}),
+          content: [{ type: "text", text: res.text }],
+        };
+      }
+
+      case "list_workspace_apps":
+      case "save_slideshow_draft":
+      case "save_ugc_brief":
+      case "save_screenshot_brief":
+      case "get_workspace_results": {
+        const res = await callRemoteMcpTool(name, args, { requireAuth: true });
+        return {
+          ...(res.isError ? { isError: true } : {}),
+          content: [{ type: "text", text: res.text }],
+        };
       }
 
       default:

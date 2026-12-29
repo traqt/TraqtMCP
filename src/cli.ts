@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { PACKAGE_VERSION } from "./api.js";
+import { callRemoteMcpTool, PACKAGE_VERSION } from "./api.js";
 import { startStdioMcpServer } from "./mcp-server.js";
 import {
   formatValidationMarkdown,
@@ -15,9 +15,11 @@ const HELP_TEXT = `traqt-mcp v${PACKAGE_VERSION} — Mobile app marketing MCP se
 
 USAGE
   traqt-mcp                                   Start stdio MCP server (for Claude Code, Codex, Cursor)
-  traqt-mcp draft <app-store-or-play-url>     Generate TikTok carousel copy + 15s UGC video ad script
   traqt-mcp audit <app-store-or-play-url>     Run a free 10-second A–F App Store / Google Play audit
+  traqt-mcp mine <app-store-or-play-url>      Mine competitor friction themes & 5 cold-stranger TikTok hooks
+  traqt-mcp draft <app-store-or-play-url>     Generate TikTok carousel copy + 15s UGC video ad script
   traqt-mcp hooks [--category <cat>]          Show proven 2026 TikTok carousel & UGC video hooks
+  traqt-mcp apps                              List apps in your Traqt workspace (requires TRAQT_API_KEY)
   traqt-mcp validate --title "..." [--subtitle "..."] [--keywords "..."]
                                               Validate iOS App Store 30/30/100 character limits locally
 
@@ -28,10 +30,13 @@ OPTIONS
   -h, --help             Show this help
   -v, --version          Print version
 
+ENVIRONMENT
+  TRAQT_API_KEY          Optional scoped key (traqt_mcp_...) from https://traqt.net/mcp to unlock workspace tools
+
 EXAMPLES
-  npx @traqt/mcp draft "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128"
-  npx @traqt/mcp audit "https://apps.apple.com/us/app/strava-run-bike-hike/id426826309"
-  npx @traqt/mcp validate --title "Kozy: Breathing Timer" --subtitle "Quiet anxiety in 90s" --keywords "calm,sleep,stress"
+  npx -y @traqt/mcp audit "https://apps.apple.com/us/app/strava-run-bike-hike/id426826309"
+  npx -y @traqt/mcp mine "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128"
+  npx -y @traqt/mcp validate --title "Kozy: Breathing Timer" --subtitle "Quiet anxiety in 90s" --keywords "calm,sleep,stress"
 `;
 
 function getFlag(args: string[], flag: string): string | undefined {
@@ -98,6 +103,32 @@ async function main(): Promise<void> {
         : "both";
       const out = await runGetTikTokUgcHooks({ category, format });
       process.stdout.write(`${out}\n`);
+      return;
+    }
+
+    if (cmd === "mine" || cmd === "competitor") {
+      const storeUrl = args[1]?.trim();
+      if (!storeUrl || storeUrl.startsWith("-")) {
+        process.stderr.write("Error: Provide a competitor Apple App Store or Google Play URL.\n");
+        process.stderr.write('Example: traqt-mcp mine "https://apps.apple.com/us/app/..."\n');
+        process.exit(1);
+      }
+      const res = await callRemoteMcpTool("mine_competitor_reviews", { storeUrl });
+      if (res.isError) {
+        process.stderr.write(`${res.text}\n`);
+        process.exit(1);
+      }
+      process.stdout.write(`${res.text}\n`);
+      return;
+    }
+
+    if (cmd === "apps") {
+      const res = await callRemoteMcpTool("list_workspace_apps", {}, { requireAuth: true });
+      if (res.isError) {
+        process.stderr.write(`${res.text}\n`);
+        process.exit(1);
+      }
+      process.stdout.write(`${res.text}\n`);
       return;
     }
 
