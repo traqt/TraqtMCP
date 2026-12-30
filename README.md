@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://traqt.net/mcp"><img src="https://img.shields.io/badge/MCP-v2.1.0-C85A32?style=flat-square" alt="MCP v2.1.0" /></a>
+  <a href="https://glama.ai/mcp/servers/traqt/TraqtMCP"><img src="https://glama.ai/mcp/servers/traqt/TraqtMCP/badges/score.svg" alt="TraqtMCP Glama MCP server" /></a>
   <a href="https://traqt.net/api/mcp"><img src="https://img.shields.io/badge/Transport-Streamable%20HTTP%20%2B%20stdio-1C1A18?style=flat-square" alt="Streamable HTTP + stdio" /></a>
   <a href="https://www.npmjs.com/package/@traqt/mcp"><img src="https://img.shields.io/badge/npm-%40traqt%2Fmcp-1C1A18?style=flat-square" alt="npm @traqt/mcp" /></a>
   <a href="https://github.com/traqt/TraqtMCP/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-1C1A18?style=flat-square" alt="MIT License" /></a>
