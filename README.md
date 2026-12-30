@@ -10,6 +10,7 @@
   <a href="https://traqt.net/api/mcp"><img src="https://img.shields.io/badge/Transport-Streamable%20HTTP%20%2B%20stdio-1C1A18?style=flat-square" alt="Streamable HTTP + stdio" /></a>
   <a href="https://www.npmjs.com/package/@traqt/mcp"><img src="https://img.shields.io/badge/npm-%40traqt%2Fmcp-1C1A18?style=flat-square" alt="npm @traqt/mcp" /></a>
   <a href="https://github.com/traqt/TraqtMCP/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-1C1A18?style=flat-square" alt="MIT License" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-traqt-traqtmcp-1427e777"><img src="https://mcp-index.tensorblock.co/v1/servers/github-traqt-traqtmcp-1427e777/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">
