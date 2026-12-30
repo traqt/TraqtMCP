@@ -1,0 +1,8 @@
+node_modules
+dist
+assets
+examples
+docs
+tests
+.git
+*.log
