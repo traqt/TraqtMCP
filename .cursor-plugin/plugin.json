@@ -1,0 +1,28 @@
+{
+  "name": "traqt-mcp",
+  "displayName": "Traqt App Marketing MCP",
+  "version": "2.1.0",
+  "description": "Mobile app marketing MCP & Agent Skills for Cursor: offline iOS 30/30/100 and Play 30/80/4000 validators, App Review pre-flight checks, live ASO audits, competitor review mining, and TikTok/screenshot drafts.",
+  "author": {
+    "name": "Traqt",
+    "url": "https://traqt.net"
+  },
+  "homepage": "https://traqt.net/mcp",
+  "repository": "https://github.com/traqt/TraqtMCP",
+  "license": "MIT",
+  "mcpServers": {
+    "traqt": {
+      "url": "https://traqt.net/api/mcp"
+    }
+  },
+  "skills": [
+    "./skills/traqt-app-marketing",
+    "./skills/ios-aso-audit",
+    "./skills/competitor-review-mining",
+    "./skills/tiktok-app-carousel",
+    "./skills/app-launch-week"
+  ],
+  "rules": [
+    "./examples/cursor-rule-aso.mdc"
+  ]
+}

@@ -76,8 +76,23 @@ Ready-to-copy config files live in [`./examples/`](./examples/):
 - [`examples/vscode-mcp.json`](./examples/vscode-mcp.json)
 - [`examples/github-action-aso-check.yml`](./examples/github-action-aso-check.yml) (run offline ASO & App Review checks on every PR)
 
-### 4. Agent Skills Pack & Claude Code Plugin
-Install Traqt's 5 focused skills ([`./skills/`](./skills/)) so your agent automatically triggers the right workflow:
+### 4. Agent Skills Pack, skills.sh, Claude Code & Gemini CLI
+Install all 5 focused skills ([`./skills/`](./skills/)) in one command via [`skills.sh`](https://skills.sh) (works with Claude Code, Cursor, Codex, and Windsurf):
+
+```bash
+npx skills add traqt/TraqtMCP
+```
+
+Or add directly as a Claude Code plugin marketplace or Gemini CLI extension:
+```bash
+# Claude Code plugin marketplace
+/plugin marketplace add traqt/TraqtMCP
+
+# Gemini CLI extension
+gemini extensions install https://github.com/traqt/TraqtMCP
+```
+
+Included skills:
 - [`skills/traqt-app-marketing`](./skills/traqt-app-marketing/SKILL.md) — Core mobile marketing router
 - [`skills/ios-aso-audit`](./skills/ios-aso-audit/SKILL.md) — Apple 30/30/100 audit & 6-frame screenshot workflow
 - [`skills/competitor-review-mining`](./skills/competitor-review-mining/SKILL.md) — Turn competitor 1-star complaints into TikTok hooks
@@ -85,6 +100,7 @@ Install Traqt's 5 focused skills ([`./skills/`](./skills/)) so your agent automa
 - [`skills/app-launch-week`](./skills/app-launch-week/SKILL.md) — Day 1–7 mobile app launch sprint
 
 ```bash
+# Or pull the standalone SKILL.md directly
 mkdir -p .claude/skills/traqt-app-marketing && \
   curl -fsSL https://traqt.net/api/mcp/skill.md -o .claude/skills/traqt-app-marketing/SKILL.md
 ```

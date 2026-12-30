@@ -1,0 +1,10 @@
+{
+  "name": "traqt-mcp",
+  "version": "2.1.0",
+  "description": "Mobile app marketing MCP: offline iOS & Google Play ASO/App Review validators, live store audits, competitor review mining, and Traqt Studio drafts.",
+  "mcpServers": {
+    "traqt": {
+      "httpUrl": "https://traqt.net/api/mcp"
+    }
+  }
+}

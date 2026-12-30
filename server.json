@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.traqt/traqt-mcp",
-  "description": "Mobile app marketing MCP for Claude Code, Codex, and Cursor: offline iOS/Android/App Review validators, free public App Store audits & competitor review mining, plus 5 write-capable Traqt Studio tools via scoped Bearer key.",
+  "description": "Mobile app marketing MCP: offline iOS/Play ASO & App Review checks, audits, reviews & studio.",
   "repository": {
     "url": "https://github.com/traqt/TraqtMCP",
     "source": "github"

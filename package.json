@@ -41,7 +41,11 @@
     "dist",
     "skills",
     "assets",
+    ".claude-plugin",
+    ".cursor-plugin",
     "server.json",
+    "glama.json",
+    "gemini-extension.json",
     "README.md",
     "LICENSE"
   ],
